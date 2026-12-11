@@ -1,0 +1,15 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Tooling caches
+.firebase/
+.trae-html-share-packages/
+node_modules/
+
+# Secrets / signing material
+*.jks
+*.keystore
+.env
+serviceAccount*.json

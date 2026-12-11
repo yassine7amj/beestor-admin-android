@@ -1,0 +1,120 @@
+/* Beestor – طبقة التصميم المتكيفة مع المنصة.
+   تُضاف الفئة platform-android / platform-ios تلقائيًا من platform.js،
+   فتحصل أندرويد على أسلوب Material وآبل على أسلوب iOS، مع بقاء هوية Beestor. */
+
+html[class*="platform-"]{-webkit-tap-highlight-color:transparent}
+html[class*="platform-"] body{font-family:var(--pf-font,"Cairo","Figtree",system-ui,sans-serif);overscroll-behavior-y:contain}
+/* العربية دائمًا بخط احترافي (Cairo) على كل المنصات */
+html[class*="platform-"]:lang(ar),
+html[class*="platform-"]:lang(ar) body,
+html[class*="platform-"]:lang(ar) h1,
+html[class*="platform-"]:lang(ar) h2,
+html[class*="platform-"]:lang(ar) h3,
+html[class*="platform-"]:lang(ar) .btn,
+html[class*="platform-"]:lang(ar) input,
+html[class*="platform-"]:lang(ar) select,
+html[class*="platform-"]:lang(ar) textarea{font-family:"Cairo","Noto Sans Arabic",var(--pf-font),system-ui,sans-serif}
+
+/* ---- رموز التصميم ---- */
+html.platform-android{
+  --pf-font:"Roboto","Noto Sans",system-ui,Figtree,sans-serif;
+  --pf-radius-btn:999px;
+  --pf-radius-card:18px;
+  --pf-radius-field:12px;
+  --pf-radius-chip:8px;
+  --pf-radius-nav:18px;
+  --pf-surface:rgba(255,255,255,.10);
+  --pf-elev:0 10px 26px rgba(0,0,0,.55);
+  --pf-bar:rgba(20,20,22,.92);
+}
+html.platform-ios{
+  --pf-font:-apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Figtree,sans-serif;
+  --pf-radius-btn:13px;
+  --pf-radius-card:14px;
+  --pf-radius-field:11px;
+  --pf-radius-chip:999px;
+  --pf-radius-nav:14px;
+  --pf-surface:rgba(255,255,255,.14);
+  --pf-elev:0 1px 1px rgba(0,0,0,.22),0 12px 32px rgba(0,0,0,.30);
+  --pf-bar:rgba(12,12,14,.66);
+}
+/* الويب: هوية Beestor الكاملة مع حواف ناعمة (بلوك إلزامي لتفادي الحواف الحادة) */
+html.platform-web{
+  --pf-font:"Cairo","Figtree","Inter",system-ui,sans-serif;
+  --pf-radius-btn:999px;
+  --pf-radius-card:24px;
+  --pf-radius-field:14px;
+  --pf-radius-chip:999px;
+  --pf-radius-nav:999px;
+  --pf-surface:var(--glass,rgba(255,255,255,.07));
+  --pf-elev:var(--shadow,0 24px 60px rgba(0,0,0,.45));
+  --pf-bar:var(--bg,rgba(20,20,22,.92));
+  --pf-min-touch:44px;
+  --pf-ripple:rgba(255,255,255,.30);
+}
+
+/* ---- الحواف والشكل العام ---- */
+html[class*="platform-"] .btn{border-radius:var(--pf-radius-btn,999px)}
+html[class*="platform-"] .card,
+html[class*="platform-"] .glass{border-radius:var(--pf-radius-card,24px)}
+html[class*="platform-"] .card .pic,
+html[class*="platform-"] .pic{border-radius:calc(var(--pf-radius-card,24px) - 4px)}
+html[class*="platform-"] input,
+html[class*="platform-"] select,
+html[class*="platform-"] textarea{border-radius:var(--pf-radius-field,14px);background:var(--pf-surface)}
+html[class*="platform-"] .pill{border-radius:var(--pf-radius-chip,999px)}
+html[class*="platform-"] .tag{border-radius:var(--pf-radius-chip,999px)}
+html[class*="platform-"] nav{border-radius:var(--pf-radius-nav,999px)}
+
+/* ---- أندرويد: Material ---- */
+html.platform-android nav{
+  background:var(--pf-bar);
+  border-color:transparent;
+  box-shadow:var(--pf-elev);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+}
+html.platform-android .glass{box-shadow:var(--pf-elev)}
+html.platform-android .btn{font-weight:600;letter-spacing:.1px}
+html.platform-android .btn:active{filter:brightness(1.14)}
+html.platform-android .pill{font-weight:600}
+html.platform-android .pill.on{box-shadow:0 6px 16px rgba(255,42,42,.4)}
+html.platform-android .tag{font-weight:600}
+
+/* ---- iOS: أسلوب Apple ---- */
+html.platform-ios nav{
+  background:var(--pf-bar);
+  border-color:rgba(255,255,255,.14);
+  box-shadow:0 8px 26px rgba(0,0,0,.34);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  backdrop-filter:blur(30px) saturate(180%);
+}
+html.platform-ios .glass{
+  box-shadow:var(--pf-elev);
+  border-color:rgba(255,255,255,.16);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  backdrop-filter:blur(30px) saturate(180%);
+}
+html.platform-ios .btn{font-weight:600;letter-spacing:-.01em}
+html.platform-ios .pill{font-weight:600}
+html.platform-ios .pill.on{box-shadow:none}
+
+/* ---- استجابة اللمس: iOS تعتمد الشفافية بدل Ripple ---- */
+@media (hover:none){
+  html.platform-ios .btn:hover{transform:none}
+  html.platform-ios .btn:active{opacity:.6}
+  html.platform-ios .pill:active,
+  html.platform-ios .card a:active{opacity:.6}
+}
+
+/* ---- Ripple المادي لأندرويد ---- */
+html.platform-android .btn,
+html.platform-android .pill{position:relative;overflow:hidden}
+.pf-ripple{
+  position:absolute;border-radius:50%;pointer-events:none;
+  background:rgba(255,255,255,.34);
+  transform:scale(0);opacity:.9;
+  animation:pf-ripple .6s ease-out forwards;
+}
+@keyframes pf-ripple{to{transform:scale(2.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pf-ripple{display:none}}

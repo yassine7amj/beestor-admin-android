@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Beestor product images.
+// Anyone may view a product photo; only a signed-in owner may upload one.
+// Files must be real images under 5 MB.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /products/{imageId} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

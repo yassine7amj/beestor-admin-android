@@ -1,0 +1,129 @@
+name: Android Admin (APK + auto-update manifest)
+
+# Builds the native Beestor admin APK, signs it (when the keystore secrets are
+# set), publishes it under public/app/android/ and rewrites update.json so every
+# installed app sees the new version on its next launch — that is the "automatic
+# update" loop the dashboard relies on.
+
+on:
+  workflow_dispatch:
+    inputs:
+      notes:
+        description: "ملاحظات الإصدار التي تظهر للمستخدم"
+        required: false
+        default: ""
+      mandatory:
+        description: "فرض التحديث على كل الأجهزة (إلزامي)"
+        type: boolean
+        default: false
+      bump:
+        description: "زيادة رقم الإصدار تلقائيًا قبل البناء"
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "apps/beestor-admin-android/**"
+      - ".github/workflows/android-release.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+
+      - name: Bump version
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.bump }}
+        working-directory: apps/beestor-admin-android
+        run: node scripts/bump-version.mjs
+
+      - name: Commit bumped version
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.bump }}
+        run: |
+          git config user.name "beestor-ci"
+          git config user.email "ci@beestor.ma"
+          if ! git diff --quiet -- apps/beestor-admin-android/gradle.properties; then
+            git add apps/beestor-admin-android/gradle.properties
+            git commit -m "chore(android): bump version [skip ci]"
+            git push
+          fi
+
+      - name: Decode signing keystore
+        if: env.KEYSTORE_B64 != ''
+        run: echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/beestor.jks"
+
+      - name: Read version
+        id: ver
+        working-directory: apps/beestor-admin-android
+        run: |
+          echo "code=$(sed -n 's/^APP_VERSION_CODE=//p' gradle.properties | tr -d '\r')" >> "$GITHUB_OUTPUT"
+          echo "name=$(sed -n 's/^APP_VERSION_NAME=//p' gradle.properties | tr -d '\r')" >> "$GITHUB_OUTPUT"
+
+      - name: Build release APK
+        working-directory: apps/beestor-admin-android
+        env:
+          BEESTOR_KEYSTORE: ${{ env.KEYSTORE_B64 != '' && format('{0}/beestor.jks', runner.temp) || '' }}
+          BEESTOR_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          BEESTOR_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BEESTOR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Publish APK and rewrite update.json
+        working-directory: apps/beestor-admin-android
+        env:
+          NOTES: ${{ github.event.inputs.notes }}
+          MANDATORY: ${{ inputs.mandatory && '--mandatory' || '' }}
+        run: |
+          mkdir -p ../../public/app/android
+          cp app/build/outputs/apk/release/app-release.apk \
+             "../../public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk"
+          # Stable name so the dashboard can always link to .../beestor-admin.apk
+          cp app/build/outputs/apk/release/app-release.apk \
+             "../../public/app/android/beestor-admin.apk"
+          if [ -z "$NOTES" ]; then NOTES="إصدار ${{ steps.ver.outputs.name }}"; fi
+          node scripts/make-update-json.mjs \
+            --base-url "https://beestor.ma/app/android" \
+            --notes "$NOTES" $MANDATORY
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: beestor-admin-${{ steps.ver.outputs.name }}
+          path: public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.ver.outputs.name }}
+          name: Beestor Admin v${{ steps.ver.outputs.name }}
+          body: ${{ github.event.inputs.notes }}
+          files: |
+            public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk
+            public/app/android/beestor-admin.apk
+
+      - name: Deploy to Firebase Hosting
+        if: env.FIREBASE_TOKEN != ''
+        run: npx --yes firebase-tools@latest deploy --only hosting --token "$FIREBASE_TOKEN" --non-interactive

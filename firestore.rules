@@ -1,0 +1,88 @@
+rules_version = '2';
+
+// Beestor security rules.
+// ADMIN_UID must match BEESTOR_ADMIN.uid in public/assets/js/firebase-config.js.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null && request.auth.uid == 'VIvBjE37WlMcQQFi4DQywQxzN1Y2';
+    }
+
+    function isText(v, max) {
+      return v is string && v.size() <= max;
+    }
+
+    function isMoney(v) {
+      return v is number && v >= 0 && v < 10000000;
+    }
+
+    function validOrder(d) {
+      return d.keys().hasOnly(['code', 'ts', 'n', 'p', 'c', 'a', 'pay', 'items', 's', 'sh', 'dc', 'cp', 't', 'st'])
+        && d.keys().hasAll(['code', 'ts', 'n', 'p', 'c', 'a', 'pay', 'items', 's', 'sh', 'dc', 'cp', 't', 'st'])
+        && isText(d.code, 20)
+        && d.ts is number
+        && isText(d.n, 100)
+        && isText(d.p, 20)
+        && isText(d.c, 80)
+        && isText(d.a, 300)
+        && d.pay == 'cod'
+        && d.items is list && d.items.size() > 0 && d.items.size() <= 50
+        && isMoney(d.s) && isMoney(d.sh) && isMoney(d.dc) && isMoney(d.t)
+        && isText(d.cp, 30)
+        && d.st == 'new';                       // customers can only create new orders
+    }
+
+    function validMessage(d) {
+      return d.keys().hasOnly(['n', 'e', 'm', 'ts', 'rd'])
+        && d.keys().hasAll(['n', 'e', 'm', 'ts', 'rd'])
+        && isText(d.n, 100)
+        && isText(d.e, 200)
+        && isText(d.m, 2000)
+        && d.ts is number
+        && d.rd == false;
+    }
+
+    function validSubscriber(d) {
+      return d.keys().hasOnly(['email', 'ts'])
+        && d.keys().hasAll(['email', 'ts'])
+        && isText(d.email, 200)
+        && d.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && d.ts is number;
+    }
+
+    // Public catalogue: anyone can read, only the owner can change it
+    match /products/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /coupons/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+    match /settings/{id} {
+      allow read: if true;
+      allow write: if isOwner();
+    }
+
+    // Customer submissions: create only, never read back
+    match /orders/{id} {
+      allow create: if validOrder(request.resource.data);
+      allow read, update, delete: if isOwner();
+    }
+    match /messages/{id} {
+      allow create: if validMessage(request.resource.data);
+      allow read, update, delete: if isOwner();
+    }
+    // Subscribers: the document id is the email, so duplicates are rejected
+    match /subscribers/{id} {
+      allow create: if validSubscriber(request.resource.data);
+      allow read, update, delete: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Beestor Admin</string>
+    <string name="update_channel_name">التحديثات</string>
+    <string name="update_channel_desc">إشعار عند توفّر إصدار جديد من تطبيق Beestor Admin</string>
+</resources>

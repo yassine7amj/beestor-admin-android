@@ -1,0 +1,59 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "staff": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner')"
+    },
+
+    "products": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
+    "settings": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
+    "advanced": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner')"
+    },
+
+    "coupons": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
+    "images": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
+    "orders": {
+      ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('on').val() === true)",
+      "$oid": {
+        ".write": "!data.exists() || (auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('on').val() === true))",
+        ".validate": "newData.hasChildren(['code','ts','n','p','c','a','t'])"
+      }
+    },
+
+    "messages": {
+      ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('on').val() === true)",
+      "$mid": {
+        ".write": "!data.exists() || (auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('on').val() === true))",
+        ".validate": "newData.hasChildren(['n','e','m','ts'])"
+      }
+    },
+
+    "subscribers": {
+      ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')",
+      "$sid": {
+        ".write": "!data.exists() || (auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager'))"
+      }
+    }
+  }
+}

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Beestor – Accounts</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    color: #1f2430;
+    margin: 0;
+  }
+  .head { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px solid #f5b301; padding-bottom: 14px; margin-bottom: 26px; }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: .5px; }
+  .brand span { color: #f5b301; }
+  .sub { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .doc { font-size: 12px; color: #6b7280; text-align: right; }
+  h1 { font-size: 18px; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead th {
+    background: #111827; color: #ffffff; text-align: left;
+    padding: 12px 14px; font-size: 13px; letter-spacing: .4px; text-transform: uppercase;
+  }
+  tbody td { padding: 12px 14px; border-bottom: 1px solid #e5e7eb; }
+  tbody tr:nth-child(even) { background: #f9fafb; }
+  .role { font-weight: 700; }
+  .owner td { background: #fff7e0; }
+  .mono { font-family: "Consolas", "Courier New", monospace; letter-spacing: .5px; }
+  .foot { margin-top: 26px; font-size: 11px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 12px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <div>
+      <div class="brand">BEE<span>STOR</span></div>
+      <div class="sub">Admin &amp; Staff Accounts</div>
+    </div>
+    <div class="doc">
+      Internal document<br>Confidential – keep safe
+    </div>
+  </div>
+
+  <h1>Login Credentials</h1>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:30%">Employee</th>
+        <th style="width:40%">Email</th>
+        <th style="width:30%">Password</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="owner">
+        <td class="role">Owner (Admin)</td>
+        <td>beestor.maroc@gmail.com</td>
+        <td class="mono">Amj@2026yass</td>
+      </tr>
+      <tr>
+        <td class="role">Amina</td>
+        <td>amina.beestor@gmail.com</td>
+        <td class="mono">Am@2026</td>
+      </tr>
+      <tr>
+        <td class="role">Kawtar</td>
+        <td>kawtar.beestor@gmail.com</td>
+        <td class="mono">kwt@2026</td>
+      </tr>
+      <tr>
+        <td class="role">Jawad</td>
+        <td>jawad.beestor@gmail.com</td>
+        <td class="mono">ja@2026ad</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="foot">
+    Admin panel: https://beestor.web.app/admin.html &nbsp;•&nbsp; Store: https://beestor.web.app/
+  </div>
+</body>
+</html>

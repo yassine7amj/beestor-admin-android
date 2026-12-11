@@ -1,0 +1,35 @@
+{
+	"appId": "ma.beestor.admin",
+	"appName": "Beestor Admin",
+	"webDir": "www",
+	"backgroundColor": "#f7f4f4",
+	"android": {
+		"backgroundColor": "#f7f4f4",
+		"allowMixedContent": false
+	},
+	"ios": {
+		"backgroundColor": "#f7f4f4",
+		"contentInset": "never",
+		"limitsNavigationsToAppBoundDomains": false
+	},
+	"plugins": {
+		"SplashScreen": {
+			"launchShowDuration": 1000,
+			"launchAutoHide": true,
+			"backgroundColor": "#f7f4f4",
+			"showSpinner": false,
+			"androidScaleType": "CENTER_CROP",
+			"splashFullScreen": true,
+			"splashImmersive": false
+		},
+		"StatusBar": {
+			"style": "LIGHT",
+			"backgroundColor": "#f7f4f4",
+			"overlaysWebView": false
+		}
+	},
+	"packageClassList": [
+		"SplashScreenPlugin",
+		"StatusBarPlugin"
+	]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Beestor – Shop smart, shine bright",
+  "short_name": "Beestor",
+  "description": "Beestor – shop smart, shine bright. Fashion, electronics, home and beauty with fast delivery across Morocco.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#08080a",
+  "theme_color": "#c40d1c",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["shopping", "lifestyle"],
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/img/logo.png", "sizes": "any", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/logo.png", "sizes": "any", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Shop", "url": "/shop" },
+    { "name": "Cart", "url": "/cart" },
+    { "name": "Contact", "url": "/contact" }
+  ]
+}
