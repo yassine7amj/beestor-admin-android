@@ -100,15 +100,25 @@ jobs:
           MANDATORY: ${{ inputs.mandatory && '--mandatory' || '' }}
         run: |
           mkdir -p ../../public/app/android
-          cp app/build/outputs/apk/release/app-release.apk \
-             "../../public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk"
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
+          echo "Built APK: $APK"
+          cp "$APK" "../../public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk"
           # Stable name so the dashboard can always link to .../beestor-admin.apk
-          cp app/build/outputs/apk/release/app-release.apk \
-             "../../public/app/android/beestor-admin.apk"
+          cp "$APK" "../../public/app/android/beestor-admin.apk"
           if [ -z "$NOTES" ]; then NOTES="إصدار ${{ steps.ver.outputs.name }}"; fi
           node scripts/make-update-json.mjs \
             --base-url "https://beestor.ma/app/android" \
             --notes "$NOTES" $MANDATORY
+
+      - name: Commit APK and manifest back to main
+        run: |
+          git config user.name "beestor-ci"
+          git config user.email "ci@beestor.ma"
+          git add public/app/android
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(android): publish APK ${{ steps.ver.outputs.name }} [skip ci]"
+            git push
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
