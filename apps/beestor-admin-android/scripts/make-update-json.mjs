@@ -33,6 +33,7 @@ for (const line of readFileSync(join(moduleDir, "gradle.properties"), "utf8").sp
 const versionCode = parseInt(props.APP_VERSION_CODE || "1", 10);
 const versionName = props.APP_VERSION_NAME || "1.0.0";
 const baseUrl = arg("base-url", "https://beestor.ma/app/android").replace(/\/+$/, "");
+const explicitUrl = arg("url", "");
 const apkArg = arg("apk", "");
 const notes = arg("notes", "");
 const fileName = apkArg ? apkArg.split(/[\\/]/).pop() : `beestor-admin-${versionName}.apk`;
@@ -40,7 +41,7 @@ const fileName = apkArg ? apkArg.split(/[\\/]/).pop() : `beestor-admin-${version
 const manifest = {
   versionCode,
   versionName,
-  url: `${baseUrl}/${fileName}`,
+  url: explicitUrl || `${baseUrl}/${fileName}`,
   notes,
   mandatory: hasFlag("mandatory"),
 };

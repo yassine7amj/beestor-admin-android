@@ -93,30 +93,31 @@ jobs:
           BEESTOR_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Publish APK and rewrite update.json
+      - name: Stage APK and rewrite update.json
         working-directory: apps/beestor-admin-android
         env:
           NOTES: ${{ github.event.inputs.notes }}
           MANDATORY: ${{ inputs.mandatory && '--mandatory' || '' }}
         run: |
-          mkdir -p ../../public/app/android
           APK=$(ls app/build/outputs/apk/release/*.apk | head -n1)
           echo "Built APK: $APK"
-          cp "$APK" "../../public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk"
-          # Stable name so the dashboard can always link to .../beestor-admin.apk
-          cp "$APK" "../../public/app/android/beestor-admin.apk"
+          mkdir -p "$RUNNER_TEMP/apk"
+          cp "$APK" "$RUNNER_TEMP/apk/beestor-admin-${{ steps.ver.outputs.name }}.apk"
+          # Stable name so the dashboard and the app updater can always resolve the latest build
+          cp "$APK" "$RUNNER_TEMP/apk/beestor-admin.apk"
           if [ -z "$NOTES" ]; then NOTES="إصدار ${{ steps.ver.outputs.name }}"; fi
+          # APK is served from GitHub Releases (Firebase Hosting blocks executables on Spark)
           node scripts/make-update-json.mjs \
-            --base-url "https://beestor.ma/app/android" \
+            --url "https://github.com/yassine7amj/beestor-admin-android/releases/latest/download/beestor-admin.apk" \
             --notes "$NOTES" $MANDATORY
 
-      - name: Commit APK and manifest back to main
+      - name: Commit manifest back to main
         run: |
           git config user.name "beestor-ci"
           git config user.email "ci@beestor.ma"
-          git add public/app/android
+          git add -A public/app/android
           if ! git diff --cached --quiet; then
-            git commit -m "chore(android): publish APK ${{ steps.ver.outputs.name }} [skip ci]"
+            git commit -m "chore(android): update manifest ${{ steps.ver.outputs.name }} [skip ci]"
             git push
           fi
 
@@ -124,7 +125,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: beestor-admin-${{ steps.ver.outputs.name }}
-          path: public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk
+          path: ${{ runner.temp }}/apk/beestor-admin-${{ steps.ver.outputs.name }}.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -133,8 +134,8 @@ jobs:
           name: Beestor Admin v${{ steps.ver.outputs.name }}
           body: ${{ github.event.inputs.notes }}
           files: |
-            public/app/android/beestor-admin-${{ steps.ver.outputs.name }}.apk
-            public/app/android/beestor-admin.apk
+            ${{ runner.temp }}/apk/beestor-admin-${{ steps.ver.outputs.name }}.apk
+            ${{ runner.temp }}/apk/beestor-admin.apk
 
       - name: Deploy to Firebase Hosting
         if: env.FIREBASE_TOKEN != ''
