@@ -183,6 +183,7 @@
     bs_subs:     { col: "subscribers", id: function (x) { return sanitize(String(x.email)); }, fromDB: function (d) { return { email: d.id, ts: d.ts }; } },
     bs_coupons:  { col: "coupons", id: function (x) { return sanitize(String(x.c)); } },
     bs_reviews:  { col: "reviews", id: function (x) { return sanitize(String(x.id || ("R" + x.ts))); } },
+    bs_banners:  { col: "banners", id: function (x) { return sanitize(String(x.id)); } },
     bs_settings: { col: "settings", single: "main" },
     bs_adv:      { col: "advanced", single: "main" },
     bs_staff:    { col: "staff", single: "main" },

@@ -1,6 +1,6 @@
 // Beestor service worker – app-shell caching so the store opens offline.
 // Bump CACHE to force clients to pick up a new version after a deploy.
-const CACHE = "beestor-v57";
+const CACHE = "beestor-v58";
 const ASSETS = [
   "/",
   "/index.html",

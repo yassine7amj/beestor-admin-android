@@ -38,6 +38,11 @@
       ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
     },
 
+    "banners": {
+      ".read": true,
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
     "orders": {
       ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('on').val() === true)",
       "$oid": {
