@@ -1,6 +1,6 @@
 // Beestor service worker – app-shell caching so the store opens offline.
 // Bump CACHE to force clients to pick up a new version after a deploy.
-const CACHE = "beestor-v44";
+const CACHE = "beestor-v56";
 const ASSETS = [
   "/",
   "/index.html",
@@ -15,6 +15,7 @@ const ASSETS = [
   "/assets/img/logo-dash.png?v=1",
   "/assets/js/firebase-config.js",
   "/assets/js/bs-store.js",
+  "/assets/js/bs-auth.js",
 ];
 
 self.addEventListener("install", (e) => {
@@ -30,9 +31,20 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
+    caches.keys().then((keys) => {
+      const stale = keys.filter((k) => k !== CACHE);
+      // A leftover cache means this is an upgrade, not a first install.
+      const isUpgrade = stale.length > 0;
+      return Promise.all(stale.map((k) => caches.delete(k)))
+        .then(() => self.clients.claim())
+        .then(() => (isUpgrade ? self.clients.matchAll({ type: "window" }) : null))
+        // Refresh every open tab exactly once per upgrade so it loads the new
+        // build right away — members never need a manual reload.
+        .then((clients) => {
+          if (!clients) return;
+          clients.forEach((c) => { try { c.navigate(c.url); } catch (err) {} });
+        });
+    })
   );
 });
 

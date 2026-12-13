@@ -37,6 +37,8 @@
       isMainOwner: function () { return false; },
       role: function () { return ""; },
       uploadImage: function () { return Promise.reject(new Error("Firebase not configured")); },
+      removeDoc: function () { return Promise.resolve(); },
+      clearCols: function () { return Promise.resolve(); },
       notifyOrder: function () { return Promise.resolve(); },
       notifyMessage: function () { return Promise.resolve(); },
     };
@@ -44,14 +46,83 @@
   }
 
   var SDK = "https://www.gstatic.com/firebasejs/10.14.1/";
-  var ready = Promise.all([
-    import(SDK + "firebase-app.js"),
-    import(SDK + "firebase-database.js"),
-    import(SDK + "firebase-auth.js"),
-  ]).then(function (m) {
-    var inst = m[0].initializeApp(CFG);
-    return { dbf: m[1], auth: m[2], db: m[1].getDatabase(inst), ai: m[2].getAuth(inst) };
-  });
+  // Loading the SDK can fail for reasons outside this page: an offline CDN, a
+  // network filter, an extension, or a flaky first paint. Retry a few times
+  // before giving up, then fall back to REST polling (see bindRest) so the
+  // store shows the live catalogue instead of freezing on whatever this
+  // browser happened to cache earlier.
+  function loadSdk(n) {
+    return Promise.all([
+      import(SDK + "firebase-app.js"),
+      import(SDK + "firebase-database.js"),
+      import(SDK + "firebase-auth.js"),
+    ]).then(function (m) {
+      var inst = m[0].initializeApp(CFG);
+      return { dbf: m[1], auth: m[2], db: m[1].getDatabase(inst), ai: m[2].getAuth(inst) };
+    }).catch(function (e) {
+      if (n <= 1) throw e;
+      return new Promise(function (r) { setTimeout(r, 900); }).then(function () { return loadSdk(n - 1); });
+    });
+  }
+  var ready = loadSdk(3);
+
+  // ---------------- REST fallback (SDK unreachable) ----------------
+  // The public nodes ("products", "settings", "advanced", "coupons") are
+  // readable without signing in, so when the SDK never loads we can still pull
+  // the live catalogue over plain REST. Without this the store keeps rendering
+  // whatever this browser happened to cache earlier — old rows that carry no
+  // description — and members see a frozen catalogue.
+  var REST = String(CFG.databaseURL || "").replace(/\/+$/, "");
+  function bindRest() {
+    if (!REST) return;
+    var FEED = [
+      { key: "bs_products", path: "products", list: true },
+      { key: "bs_coupons", path: "coupons", list: true },
+      { key: "bs_settings", path: "settings/main" },
+      { key: "bs_adv", path: "advanced/main" },
+    ];
+    var etags = {};
+
+    function write(item, val) {
+      if (item.list) {
+        applyLocal(item.key, Object.keys(val || {}).map(function (id) {
+          return Object.assign({ id: id }, val[id]);
+        }));
+        return;
+      }
+      var cur = {};
+      try { cur = JSON.parse(localStorage.getItem(item.key) || "{}") || {}; } catch (e) {}
+      applyLocal(item.key, Object.assign({}, cur, val || {}));
+    }
+
+    // The Realtime Database returns an ETag when asked for one, and answers
+    // 304 when nothing changed — so the poll stays cheap even though product
+    // photos are stored inline as (large) data URLs.
+    function pull(item) {
+      var headers = { "X-Firebase-ETag": "true" };
+      if (etags[item.path]) headers["if-none-match"] = etags[item.path];
+      return fetch(REST + "/" + item.path + ".json", { headers: headers, cache: "no-store" })
+        .then(function (r) {
+          var et = r.headers.get("ETag");
+          if (et) etags[item.path] = et;
+          if (r.status === 304) return false;
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json().then(function (v) { write(item, v); return true; });
+        })
+        .catch(function () { return false; });
+    }
+
+    function cycle() {
+      Promise.all(FEED.map(pull)).then(function (done) {
+        if (done.indexOf(true) > -1) announce();
+      });
+    }
+
+    cycle();
+    setInterval(cycle, 20000);
+    addEventListener("online", cycle);
+  }
+  ready.catch(bindRest);
 
   // ---------------- helpers ----------------
   var txt = function (v, n) { return String(v == null ? "" : v).slice(0, n); };
@@ -93,6 +164,10 @@
       s: num(o.s), sh: num(o.sh), dc: num(o.dc), t: num(o.t),
       cp: txt(o.cp, 30),
       st: o.st || "new",
+      // Signed-in customer this order belongs to (empty for guest checkouts).
+      // Used by the store to list "my orders" through a uid-scoped query.
+      uid: txt(o.uid, 64),
+      em: txt(o.em, 200),
     };
   }
   function orderFromDB(d) { var o = Object.assign({}, d); o.id = d.code || d.id; return o; }
@@ -107,6 +182,7 @@
     bs_msgs:     { col: "messages", id: function (x) { return sanitize(String(x.id || ("M" + x.ts))); }, toDB: msgToDB, fromDB: msgFromDB },
     bs_subs:     { col: "subscribers", id: function (x) { return sanitize(String(x.email)); }, fromDB: function (d) { return { email: d.id, ts: d.ts }; } },
     bs_coupons:  { col: "coupons", id: function (x) { return sanitize(String(x.c)); } },
+    bs_reviews:  { col: "reviews", id: function (x) { return sanitize(String(x.id || ("R" + x.ts))); } },
     bs_settings: { col: "settings", single: "main" },
     bs_adv:      { col: "advanced", single: "main" },
     bs_staff:    { col: "staff", single: "main" },
@@ -162,6 +238,11 @@
     return meta.single ? f.dbf.ref(f.db, meta.col + "/" + meta.single) : f.dbf.ref(f.db, meta.col);
   }
 
+  // A full-list push only ever adds or updates rows; it never deletes a row
+  // that exists in the backend. Several devices edit the same catalogue, and a
+  // client holding a stale (or still empty) list would otherwise wipe the rows
+  // the other members just created. Deleting is always explicit: the screens
+  // call removeDoc() / clearCols() when the user really wants a row gone.
   function push(col) {
     var p = pending[col];
     if (!p) return;
@@ -174,30 +255,40 @@
         var obj = JSON.parse(p.raw || "null");
         if (obj && typeof obj === "object") {
           delete obj.pass;                              // never store the admin password in the backend
-          return f.dbf.set(colRef(f, meta), obj).catch(log);
+          return f.dbf.set(colRef(f, meta), obj).catch(report(meta.col));
         }
-        return f.dbf.remove(colRef(f, meta)).catch(log);
+        return f.dbf.remove(colRef(f, meta)).catch(report(meta.col));
       }
 
       var list = JSON.parse(p.raw || "[]");
       if (!Array.isArray(list)) return;
-      var now = {};
+      var now = Object.assign({}, known);
       var jobs = list.map(function (item) {
         var id = meta.id(item);
         now[id] = true;
         var data = meta.toDB ? meta.toDB(item) : strip(item);
-        return f.dbf.set(f.dbf.ref(f.db, meta.col + "/" + id), data).catch(log);
-      });
-      Object.keys(known).forEach(function (id) {
-        if (!now[id]) jobs.push(f.dbf.remove(f.dbf.ref(f.db, meta.col + "/" + id)).catch(log));
+        return f.dbf.set(f.dbf.ref(f.db, meta.col + "/" + id), data).catch(report(meta.col));
       });
       state[meta.col] = now;
       return Promise.all(jobs);
-    }).catch(log);
+    }).catch(function () {});
   }
 
   function strip(item) { var o = Object.assign({}, item); delete o.id; return o; }
-  function log(e) { if (e && e.code) console.warn("[BS] sync skipped:", e.code); }
+
+  // A refused or failed write must never look like a save: the error is logged
+  // and broadcast so the open screens can tell the user the change stayed on
+  // this device only.
+  function report(col) { return function (e) { log(e, col, "write"); }; }
+  function log(e, col, op) {
+    var code = (e && e.code) || "";
+    if (code) console.warn("[BS] sync " + (op || "") + " failed:", code, col || "");
+    try {
+      window.dispatchEvent(new CustomEvent("bs:syncerror", {
+        detail: { col: col || "", op: op || "", code: code, message: (e && e.message) || "" },
+      }));
+    } catch (x) {}
+  }
 
   // ---------------- backend -> localStorage (live) ----------------
   function applyLocal(key, value) {
@@ -221,11 +312,13 @@
     booted = true;
     var remaining = deferred.slice();
     deferred = [];
+    // Every change made before the first snapshot arrived is pushed now. This is
+    // safe because a push only writes the rows it was given (no implicit
+    // deletion), so an edit made in the first second of the page life — a new
+    // product, an order, a message — can no longer be dropped on the floor.
     remaining.forEach(function (key) {
       var meta = COLS[key];
-      if (!meta) return;
-      var isEmpty = !state[meta.col] || Object.keys(state[meta.col]).length === 0;
-      if (isEmpty) schedule(meta.col);
+      if (meta) schedule(meta.col);
     });
     seedEmpty();
   }
@@ -279,7 +372,7 @@
         announce();
         seedEmpty();
       }
-      function fail(e) { gotSnapshot++; bootFlush(); log(e); }
+      function fail(e) { gotSnapshot++; bootFlush(); log(e, meta.col, "read"); }
 
       unsubs.push(meta.single
         ? f.dbf.onValue(colRef(f, meta), function (snap) {
@@ -309,11 +402,16 @@
       hadUser = nowUser;
       seedEmpty();
     });
-  });
+  }).catch(function () {});   // unreachable SDK: bindRest() already took over
 
   // ---------------- auth ----------------
   window.BS = {
     configured: true,
+    // Low-level SDK access for companion modules (bs-auth.js, the customer
+    // account system). Resolves with the already-initialized SDK objects
+    // { dbf, auth, db, ai }; it never calls initializeApp again because the
+    // Firebase app must be created exactly once.
+    sdk: function () { return ready; },
     onAuth: function (cb) {
       var un = null, closed = false;
       ready.then(function (f) { if (!closed) un = f.auth.onAuthStateChanged(f.ai, cb); });
@@ -384,16 +482,26 @@
       return new Promise(function (resolve, reject) {
         try {
           if (!file || !file.size) { reject(new Error("Empty file")); return; }
-          if (!/^image\//i.test(file.type || "")) { reject(new Error("Not an image")); return; }
+          // Accept every image the browser can decode. We only block a file when
+          // it explicitly declares a non-image MIME type and has no image
+          // extension; when the picker/OS reports no type at all we let the
+          // decoder decide, so nothing valid is ever refused as "not an image".
+          var knownExt = /\.(jpe?g|jfif|png|gif|webp|bmp|svg|avif|heic|heif|tiff?|ico)$/i.test(String(file.name || ""));
+          if (file.type && !/^image\//i.test(file.type) && !knownExt) { reject(new Error("Not an image")); return; }
           if (file.size > 25 * 1024 * 1024) { reject(new Error("Image too large")); return; }
+          // Read the file as a data: URL instead of an object URL: the hosting
+          // Content-Security-Policy allows img-src 'self' data: https: but not
+          // blob:, so a blob: URL is blocked by the browser and the image would
+          // never decode ("Could not read the image").
           var img = new Image();
-          var objUrl = URL.createObjectURL(file);
-          var clean = function () { try { URL.revokeObjectURL(objUrl); } catch (e) {} };
+          var fr = new FileReader();
+          fr.onload = function () { img.src = String(fr.result || ""); };
+          fr.onerror = function () { reject(new Error("Read failed")); };
           img.onload = function () {
             try {
               var MAX = 1100;
               var w = img.naturalWidth || img.width || MAX, h = img.naturalHeight || img.height || MAX;
-              if (!w || !h) { clean(); reject(new Error("Bad image")); return; }
+              if (!w || !h) { reject(new Error("Bad image")); return; }
               if (w > MAX || h > MAX) { var s = Math.min(MAX / w, MAX / h); w = Math.max(1, Math.round(w * s)); h = Math.max(1, Math.round(h * s)); }
               var cv = document.createElement("canvas");
               cv.width = w; cv.height = h;
@@ -403,7 +511,6 @@
               cx.imageSmoothingEnabled = true;
               cx.imageSmoothingQuality = "high";
               cx.drawImage(img, 0, 0, w, h);
-              clean();
               var LIMIT = 260000;                          // ~195 KB of binary data
               var q = 0.82, out = cv.toDataURL("image/jpeg", q);
               while (out.length > LIMIT && q > 0.45) { q = Math.round((q - 0.1) * 100) / 100; out = cv.toDataURL("image/jpeg", q); }
@@ -416,11 +523,37 @@
               }
               if (!/^data:image\/jpeg/i.test(out)) { reject(new Error("Bad image")); return; }
               resolve(out);
-            } catch (e) { clean(); reject(e); }
+            } catch (e) { reject(e); }
           };
-          img.onerror = function () { clean(); reject(new Error("Bad image")); };
-          img.src = objUrl;
+          img.onerror = function () { reject(new Error(/heic|heif/i.test(file.type + " " + file.name) ? "HEIC unsupported" : "Decode failed")); };
+          fr.readAsDataURL(file);
         } catch (e) { reject(e); }
+      });
+    },
+
+    // Explicit row deletion ("bs_products" + product id, "bs_staff" + uid, …).
+    // Saving a list never deletes anything on its own, so every screen that
+    // really removes a row has to call this.
+    removeDoc: function (colKey, id) {
+      var meta = COLS[colKey];
+      if (!meta) return Promise.resolve();
+      return ready.then(function (f) {
+        var sid = sanitize(String(id == null ? "" : id));
+        var path = meta.single ? meta.col + "/" + meta.single + "/" + sid : meta.col + "/" + sid;
+        if (state[meta.col]) delete state[meta.col][sid];
+        return f.dbf.remove(f.dbf.ref(f.db, path)).catch(report(meta.col));
+      });
+    },
+
+    // Empty whole collections (used by "reset store data").
+    clearCols: function (colKeys) {
+      return ready.then(function (f) {
+        return Promise.all((colKeys || []).map(function (k) {
+          var meta = COLS[k];
+          if (!meta) return null;
+          state[meta.col] = {};
+          return f.dbf.remove(colRef(f, meta)).catch(report(meta.col));
+        }));
       });
     },
 

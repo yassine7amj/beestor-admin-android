@@ -28,6 +28,11 @@
       ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
     },
 
+    "reviews": {
+      ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')",
+      ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
+    },
+
     "images": {
       ".read": true,
       ".write": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')"
@@ -53,6 +58,14 @@
       ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager')",
       "$sid": {
         ".write": "!data.exists() || (auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner' || root.child('staff/main').child(auth.uid).child('role').val() === 'manager'))"
+      }
+    },
+
+    "customers": {
+      ".read": "auth != null && (auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner')",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'VIvBjE37WlMcQQFi4DQywQxzN1Y2' || root.child('staff/main').child(auth.uid).child('role').val() === 'owner')",
+        ".write": "auth != null && auth.uid === $uid"
       }
     }
   }
