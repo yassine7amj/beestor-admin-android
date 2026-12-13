@@ -212,7 +212,7 @@ R.push(["App updates","تحديثات التطبيق"],["In-app announcement","�
 R.push(["App","التطبيق"],["Android app","تطبيق أندرويد"],["Download the app","تحميل التطبيق"],["Download APK","تحميل APK"],["Manage your store from your phone.","أدِر متجرك من هاتفك."],["Version","الإصدار"],["What's new","الجديد"],["Get the latest Beestor Admin build for Android and install it on your device.","حمّل أحدث نسخة من تطبيق Beestor Admin لأندرويد وثبّتها على جهازك."],["GitHub release","إصدار GitHub"]);
 R.push(["Inventory","المخزون"],["Reviews","التقييمات"],["Reports","التقارير"],["Stock alerts","تنبيهات المخزون"],["Units","الوحدات"],["Inventory value","قيمة المخزون"],["Nothing is running low.","لا يوجد منتج بمخزون منخفض."],["Threshold","حد التنبيه"],["Cost (MAD)","التكلفة (MAD)"],["Cost","التكلفة"],["Profit","الربح"],["Margin","الهامش"],["Units sold","الوحدات المبيعة"],["Sales","المبيعات"],["Range","الفترة"],["Profit by product","الربح حسب المنتج"],["Profit & revenue","الربح والإيرادات"],["Description (Arabic)","الوصف (بالعربية)"],["Description (English)","الوصف (بالإنجليزية)"],["Description (French)","الوصف (بالفرنسية)"],["Leave English/French empty to auto-translate the Arabic description in the store.","اترك الوصفين الإنجليزي والفرنسي فارغين لترجمة الوصف العربي تلقائيًا في المتجر."],["Review","التقييم"],["Reviewer","اسم العميل"],["Add review","إضافة تقييم"],["Approved","معتمد"],["Pending","قيد الانتظار"],["Recalculate ratings","إعادة حساب التقييمات"],["No reviews yet","لا توجد تقييمات بعد"],["Rating","النجوم"],["Average rating","متوسط التقييم"],["Total reviews","إجمالي التقييمات"]);
 R.push(["Value","القيمة"],["Set each product's cost to see real profit.","حدّد تكلفة كل منتج لعرض الربح الحقيقي."],["Custom range","فترة مخصصة"],["Add a review to get started.","أضف تقييمًا للبدء."],["Daily revenue","الإيرادات اليومية"]);
-R.push(["Registered customers","زبائن مسجلون"],["With orders","لديهم طلبات"],["Orders from accounts","طلبات من الحسابات"],["Wishlist","المفضلة"],["Joined","تاريخ الانضمام"],["Customer details","تفاصيل الزبون"],["Customer accounts are visible to the store owner only.","بيانات حسابات الزبائن متاحة لصاحب المتجر فقط."]);
+R.push(["Registered customers","زبائن مسجلون"],["With orders","لديهم طلبات"],["Orders from accounts","طلبات من الحسابات"],["Wishlist","المفضلة"],["Joined","تاريخ الانضمام"],["Customer details","تفاصيل الزبون"],["Customer accounts are visible to the store owner only.","بيانات حسابات الزبائن متاحة لصاحب المتجر فقط."],["Registration growth","نمو التسجيلات"],["Accounts vs guests","الحسابات مقابل الزوار"],["Guests without an account","زوار بدون حساب"],["New accounts","حسابات جديدة"],["Guest orders","طلبات بدون حساب"],["Guest spend","إنفاق الزوار"]);
 var X={};R.forEach(function(r){X[r[0]]=r[1]});
 var lang="ar";try{lang=localStorage.getItem("bsa_lang")||"ar"}catch(e){}
 function T(s){return lang=="ar"&&X[s]!=null?X[s]:s}
@@ -229,7 +229,7 @@ var UEMAIL="";try{UEMAIL=sessionStorage.getItem("bs_uemail")||""}catch(e){}
 var OWNER=0;try{OWNER=sessionStorage.getItem("bs_owner")=="1"}catch(e){}
 var ROLE="";try{ROLE=sessionStorage.getItem("bs_role")||""}catch(e){}
 var AUSER=null;
-var S={p:[],o:[],m:[],s:[],cp:[],rv:[],cu:[],staff:{},cfg:ST,v:"overview",q:"",f:"all",odf:"all",odfrom:"",odto:"",pc:"all",pst:"all",sort:"",sel:{},cf:"",ivf:"all",rdf:"30",rfrom:"",rto:""};
+var S={p:[],o:[],m:[],s:[],cp:[],rv:[],cu:[],staff:{},cfg:ST,v:"overview",q:"",f:"all",odf:"all",odfrom:"",odto:"",pc:"all",pst:"all",sort:"",sel:{},cf:"",ivf:"all",rdf:"30",rfrom:"",rto:"",crf:"30"};
 function canSee(k){if(k=="app")return true;var r=OWNER?("owner"):(ROLE||"staff");if(r=="owner")return true;if(k=="reports")return false;if(r=="manager")return k!="staff"&&k!="adv";return k=="overview"||k=="orders"||k=="messages"}
 function load(){S.p=LD("bs_products",null);if(!Array.isArray(S.p))S.p=[];
 S.o=LD("bs_orders",[]);S.m=LD("bs_msgs",[]);S.s=LD("bs_subs",[]);S.cp=LD("bs_coupons",[]);S.rv=LD("bs_reviews",[]);if(!Array.isArray(S.rv))S.rv=[];
@@ -313,17 +313,44 @@ S.o.forEach(function(o){var u=String(o.uid||"");if(u&&u==c.uid){var k=String(o.i
 var os=Object.keys(m).map(function(k){return m[k]}),spent=0,last=0;
 os.forEach(function(o){if(o.st!="cancelled")spent+=(o.t||0);if((o.ts||0)>last)last=o.ts||0});
 return{os:os,cnt:os.length,spent:spent,last:last,act:Math.max(c.ts||0,c.up||0,last)}}
+function cuChart(days){var mx=Math.max.apply(null,days.map(function(d){return d.v}).concat([1])),N=days.length,step=N<=7?58:N<=30?14:7,bw=N<=7?34:N<=30?9:4;
+return'<svg class="ch" viewBox="0 0 '+(N*step+14)+' 160" preserveAspectRatio="none" style="width:100%;height:190px">'+days.map(function(d,i){var hh=Math.max(1,Math.round(d.v/mx*110));return'<rect x="'+(i*step+8)+'" y="'+(130-hh)+'" width="'+bw+'" height="'+hh+'" rx="3"><title>'+E(d.k)+': '+d.v+'</title></rect>'+(N<=14?'<text x="'+(i*step+8+bw/2)+'" y="150" text-anchor="middle" font-size="9" fill="currentColor">'+E(d.k.slice(8))+'</text>':"")}).join("")+'</svg>'}
+/* Orders placed without an account (no uid, or a uid that has no profile):
+   grouped by phone number so the same guest is counted once. */
+function csGuests(){var ids={};(S.cu||[]).forEach(function(c){ids[c.uid]=1});var m={};
+S.o.forEach(function(o){var u=String(o.uid||"");if(u&&ids[u])return;var k=String(o.p||o.n||"");if(!k)return;
+var g=m[k]||(m[k]={k:k,n:o.n||"",ph:o.p||"",ci:o.c||"",o:[],c:0,s:0,d:0});
+g.o.push(o);g.c++;if(o.st!="cancelled")g.s+=(o.t||0);if((o.ts||0)>g.d)g.d=o.ts||0;if(!g.n&&o.n)g.n=o.n;if(!g.ci&&o.c)g.ci=o.c});
+return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.s-a.s})}
+function openG(k){var g=csGuests().filter(function(x){return x.k==k})[0];if(!g)return;
+var rows=g.o.slice().sort(function(a,b){return(b.ts||0)-(a.ts||0)}).map(function(o){return'<tr><td><b>'+E(o.id)+'</b></td><td>'+fd(o.ts)+'</td><td style="white-space:normal">'+E((o.items||[]).map(function(i){return(i.q||1)+"× "+i.n}).join(", "))+'</td><td>'+money(o.t)+'</td><td>'+bd(o.st||"new")+'</td></tr>'}).join("");
+$("#modal").innerHTML=tr('<div class="ov"><div class="mf card"><h2>'+T("Guest orders")+'</h2><div class="g2"><p><b>'+T("Name")+':</b> '+E(g.n||"—")+'<br><b>'+T("Phone")+':</b> <span dir="ltr">'+E(g.ph||"")+'</span></p><p><b>'+T("City")+':</b> '+E(g.ci||"")+'<br><b>'+T("Orders count")+':</b> '+g.c+' &nbsp; <b>'+T("Spent")+':</b> '+money(g.s)+'</p></div><div class="tw"><table><thead><tr><th>'+T("Order")+'</th><th>'+T("Date")+'</th><th>'+T("Items")+'</th><th>'+T("Total")+'</th><th>'+T("Status")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5" class="mu">'+T("Nothing here yet")+'</td></tr>')+'</tbody></table></div><div class="ac"><button type="button" class="btn" data-a="close">'+T("Close")+'</button></div></div></div>')}
 function cs(){
   if(!(OWNER||ROLE=="owner"))return'<div class="set card"><p class="hint">'+T("Customer accounts are visible to the store owner only.")+'</p></div>';
   var q=(S.q||"").toLowerCase(),rows=(S.cu||[]).map(function(c){return{cu:c,st:cuRow(c)}}),all=rows;
+  var gs=csGuests();
+  var ord=all.reduce(function(a,r){return a+r.st.cnt},0),sp=all.reduce(function(a,r){return a+r.st.spent},0);
+  var gOrd=gs.reduce(function(a,g){return a+g.c},0),gSp=gs.reduce(function(a,g){return a+g.s},0);
+  var f=S.crf||"30",N=f=="7"?7:f=="90"?90:30,now=new Date(),days=[];
+  for(var i=N-1;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);days.push({k:dkey(d),v:0})}
+  S.cu.forEach(function(c){var k=dkey(new Date(c.ts||0));days.forEach(function(dd){if(dd.k==k)dd.v++})});
+  var newN=days.reduce(function(a,d){return a+d.v},0);
+  var rng=[["7","Last 7 days"],["30","Last 30 days"],["90","Last 90 days"]].map(function(s){return'<button class="pill'+(f==s[0]?" on":"")+'" data-a="crf:'+s[0]+'">'+T(s[1])+'</button>'}).join("");
+  var cmp=[["Registered customers",all.length],["With orders",all.filter(function(r){return r.st.cnt>0}).length],["Orders from accounts",ord],["Guests without an account",gs.length],["Guest orders",gOrd],["Guest spend",money(gSp)]]
+    .map(function(x){return'<div style="display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:.9rem;padding:9px 0;border-bottom:1px solid var(--line)"><span>'+T(x[0])+'</span><b>'+x[1]+'</b></div>'}).join("");
   if(q)rows=rows.filter(function(r){return[r.cu.n,r.cu.e,r.cu.ph,r.cu.ci].join(" ").toLowerCase().indexOf(q)>-1});
   rows=rows.slice().sort(function(a,b){return b.st.act-a.st.act});
-  var withO=all.filter(function(r){return r.st.cnt>0}).length,ord=all.reduce(function(a,r){return a+r.st.cnt},0),sp=all.reduce(function(a,r){return a+r.st.spent},0);
   var body=rows.map(function(r){var c=r.cu,s=r.st;
     return'<tr><td><b>'+E(c.n||"—")+'</b><small dir="ltr">'+E(c.e)+'</small></td><td dir="ltr">'+E(c.ph||"")+'</td><td>'+E(c.ci||"")+'</td><td>'+s.cnt+'</td><td>'+money(s.spent)+'</td><td>'+((c.wl||[]).length)+'</td><td>'+fd(s.last)+'</td><td>'+fd(c.ts)+'</td><td><button class="ib2" data-a="opencu:'+E(c.uid)+'" aria-label="'+T("Customer details")+'" title="'+T("Customer details")+'">'+ic("ey")+'</button></td></tr>'}).join("");
-  return'<div class="kpis">'+kpi("us","Registered customers",all.length)+kpi("pk","With orders",withO)+kpi("tag","Orders from accounts",ord)+kpi("tu","Spent",money(sp))+'</div>'+
+  var gbody=gs.map(function(g){
+    return'<tr><td><b>'+E(g.n||"—")+'</b><small dir="ltr">'+E(g.ph||"")+'</small></td><td>'+E(g.ci||"")+'</td><td>'+g.c+'</td><td>'+money(g.s)+'</td><td>'+fd(g.d)+'</td><td><button class="ib2" data-a="openg:'+E(g.k)+'" aria-label="'+T("Guest orders")+'" title="'+T("Guest orders")+'">'+ic("ey")+'</button></td></tr>'}).join("");
+  return'<div class="kpis">'+kpi("us","Registered customers",all.length)+kpi("pl","New accounts",newN)+kpi("tag","Orders from accounts",ord)+kpi("tu","Spent",money(sp))+'</div>'+
+  '<div class="cols"><div class="card"><h2>'+T("Registration growth")+'</h2>'+cuChart(days)+'<div class="bar" style="margin:12px 0 0">'+rng+'</div></div>'+
+  '<div class="card"><h2>'+T("Accounts vs guests")+'</h2>'+cmp+'</div></div>'+
   '<div class="bar"><input id="q" placeholder="Search" value="'+E(S.q)+'"><span class="sp"></span><button class="btn ghost" data-a="expcucsv">'+ic("ar")+T("Export CSV")+'</button></div>'+
-  tb(["Customer","Phone","City","Orders count","Spent","Wishlist","Last order","Joined",""],body)}
+  tb(["Customer","Phone","City","Orders count","Spent","Wishlist","Last order","Joined",""],body)+
+  '<h2 style="margin-top:22px">'+T("Guests without an account")+' <span class="hint" style="font-weight:400">· '+gs.length+'</span></h2>'+
+  tb(["Customer","City","Orders count","Spent","Last order",""],gbody)}
 function openCu(uid){var c=(S.cu||[]).filter(function(x){return x.uid==uid})[0];if(!c)return;var s=cuRow(c);
 var orows=s.os.slice().sort(function(a,b){return(b.ts||0)-(a.ts||0)}).map(function(o){return'<tr><td><b>'+E(o.code||o.id)+'</b></td><td>'+fd(o.ts)+'</td><td style="white-space:normal">'+E((o.items||[]).map(function(i){return(i.q||1)+"× "+i.n}).join(", "))+'</td><td>'+money(o.t)+'</td><td>'+bd(o.st||"new")+'</td></tr>'}).join("");
 $("#modal").innerHTML=tr('<div class="ov"><div class="mf card"><h2>'+T("Customer details")+'</h2><div class="g2"><p><b>'+T("Name")+':</b> '+E(c.n||"—")+'<br><b>'+T("Email")+':</b> <span dir="ltr">'+E(c.e)+'</span><br><b>'+T("Phone")+':</b> <span dir="ltr">'+E(c.ph||"")+'</span></p><p><b>'+T("City")+':</b> '+E(c.ci||"")+'<br><b>'+T("Address")+':</b> '+E(c.ad||"")+'<br><b>'+T("Joined")+':</b> '+fd(c.ts)+'</p></div><p><b>'+T("Orders count")+':</b> '+s.cnt+' &nbsp; <b>'+T("Spent")+':</b> '+money(s.spent)+' &nbsp; <b>'+T("Wishlist")+':</b> '+((c.wl||[]).length)+'</p><h2 style="margin:16px 0 8px">'+T("Orders")+'</h2><div class="tw"><table><thead><tr><th>'+T("Order")+'</th><th>'+T("Date")+'</th><th>'+T("Items")+'</th><th>'+T("Total")+'</th><th>'+T("Status")+'</th></tr></thead><tbody>'+(orows||'<tr><td colspan="5" class="mu">'+T("Nothing here yet")+'</td></tr>')+'</tbody></table></div><div class="ac"><button type="button" class="btn" data-a="close">'+T("Close")+'</button></div></div></div>')}
@@ -426,6 +453,8 @@ else if(k=="addp")openP("");
 else if(k=="editp")openP(id);
 else if(k=="ord")openO(id);
 else if(k=="opencu")openCu(id);
+else if(k=="openg")openG(id);
+else if(k=="crf"){S.crf=id;draw()}
 else if(k=="expcucsv"){var rr=["name,email,phone,city,address,orders,spent,wishlist,last_order,joined"],q2=function(s){return'"'+String(s==null?"":s).replace(/"/g,'""')+'"'};(S.cu||[]).forEach(function(c){var s2=cuRow(c);rr.push([q2(c.n),q2(c.e),q2(c.ph),q2(c.ci),q2(c.ad),s2.cnt,s2.spent,(c.wl||[]).length,q2(fd(s2.last)),q2(fd(c.ts))].join(","))});dl("beestor-customers.csv",rr.join("\n"),"text/csv")}
 else if(k=="printo")printO(id);
 else if(k=="odf"){S.odf=id;draw()}
