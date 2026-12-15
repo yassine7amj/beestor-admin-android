@@ -881,7 +881,6 @@ Object.keys(cart).forEach(function(i){var p=fp(i);items.push({id:p.id,n:p.n,p:p.
 var ou=(window.BSA&&BSA.user&&BSA.user())||{};
 var od={id:id,ts:Date.now(),n:f.n.value,p:f.p.value,c:f.c.value,a:f.a.value,pay:"cod",items:items,s:t.s,sh:t.sh,dc:dc,cp:cp?cp.c:"",t:t.t-dc,st:"new",uid:ou.uid||"",em:ou.email||""};
 var os=LD("bs_orders",[]);os.unshift(od);SV("bs_orders",os);if(window.BS&&window.BS.notifyOrder)window.BS.notifyOrder(od);if(window.BSA&&BSA.recordOrder)BSA.recordOrder(od);
-Object.keys(cart).forEach(function(i){var p=fp(i);if(p&&p.st!=null&&p.st>0)p.st=Math.max(0,p.st-cart[i])});
 CPN=null;SV("bs_cpn",null);cart={};save();
 $("#app").innerHTML=tr('<div class="wrap pg"><div class="ok glass"><span class="ib">'+ic("check")+'</span><h1>Order placed</h1><p class="sub">Thank you. Your order number is <b>'+id+'</b>. We will call you to confirm delivery.</p><a class="btn" style="margin-top:22px" href="/shop">Keep shopping</a></div></div>');nav("checkout");scrollTo(0,0);rv()}
 else if(k=="news"){var em=f.querySelector("input").value,ss=LD("bs_subs",[]);if(em&&!ss.some(function(x){return x.email==em}))ss.push({email:em,ts:Date.now()});SV("bs_subs",ss);$("#note").textContent=T("Done. Your 10% code is on its way to")+" "+em+".";f.reset()}
