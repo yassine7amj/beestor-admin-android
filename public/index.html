@@ -179,6 +179,10 @@ footer img{width:40px;border-radius:50%;vertical-align:middle;margin-right:10px}
 .ic.on{fill:var(--red);stroke:var(--red)}
 .ibtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--ink);cursor:pointer;font-size:1.2rem;flex:none}
 .ibtn:hover{background:var(--glass2)}
+.totop{position:fixed;inset-inline-end:18px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--glass);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 30px rgba(0,0,0,.32);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .25s ease,transform .25s ease,visibility .25s}
+.totop.on{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:var(--glass2)}
+.totop .ic{width:22px;height:22px}
 .menu{display:none}
 nav .links a.on{color:var(--ink)}
 .ib{display:inline-grid;place-items:center;width:56px;height:56px;border-radius:18px;background:linear-gradient(145deg,rgba(255,42,42,.4),var(--glass));border:1px solid var(--line);font-size:1.6rem;margin-bottom:8px;flex:none}
@@ -901,6 +905,8 @@ function rvShow(){var els=document.querySelectorAll("#app .rv:not(.in)");if(!els
 function rv(){if(!io)return;document.querySelectorAll("#app :is(.card,.cat,.perk,.info,.head,.promo,.fld,.ok):not(.rv)").forEach(function(el,i){el.classList.add("rv");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});rvShow();clearTimeout(rv._t);rv._t=setTimeout(rvShow,600);clearTimeout(rv._t2);rv._t2=setTimeout(rvShow,1800)}
 rv();
 addEventListener("scroll",rvShow,{passive:true});addEventListener("resize",rvShow,{passive:true});
+/* Floating back-to-top: appears once the page is scrolled, smooth-scrolls up. */
+(function(){var b=document.createElement("button");b.type="button";b.className="totop";b.setAttribute("aria-label","Back to top");b.innerHTML=ic("arrowup");b.onclick=function(){scrollTo({top:0,behavior:"smooth"})};document.body.appendChild(b);function on(){b.classList.toggle("on",(scrollY||document.documentElement.scrollTop||0)>420)}addEventListener("scroll",on,{passive:true});addEventListener("resize",on,{passive:true});on()})();
 if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
 /* Re-render the account area the moment the signed-in state settles. */
 if(window.BSA&&BSA.onAuth)BSA.onAuth(function(){try{var k=rt().split("-")[0];if(k=="account"||k=="login"||k=="signup")go()}catch(e){}});
