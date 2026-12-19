@@ -6,7 +6,7 @@ import ma.beestor.admin.model.StaffMember
 
 /** Sections shown in the dashboard navigation. */
 enum class Section(val label: String) {
-    OVERVIEW("النظرة العامة"),
+    OVERVIEW("نظرة عامة"),
     ORDERS("الطلبات"),
     PRODUCTS("المنتجات"),
     MESSAGES("الرسائل"),
