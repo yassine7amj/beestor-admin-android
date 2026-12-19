@@ -1,15 +1,15 @@
 package ma.beestor.admin.ui.theme
 
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-private val BeestorScheme = darkColorScheme(
+private val BeestorScheme = lightColorScheme(
     primary = BeestorRed,
-    onPrimary = BeestorOnBg,
+    onPrimary = Color.White,
     secondary = BeestorRedBright,
-    onSecondary = BeestorOnBg,
+    onSecondary = Color.White,
     background = BeestorBg,
     onBackground = BeestorOnBg,
     surface = BeestorSurface,
@@ -17,10 +17,10 @@ private val BeestorScheme = darkColorScheme(
     surfaceVariant = BeestorSurfaceHigh,
     onSurfaceVariant = BeestorMuted,
     outline = BeestorLine,
-    error = StatusCancelled,
+    error = BeestorRed,
 )
 
-/** The app is always dark — one consistent, professional look on every device. */
+/** Light dashboard theme — matches the web admin panel on every device. */
 @Composable
 fun BeestorTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = BeestorScheme, content = content)

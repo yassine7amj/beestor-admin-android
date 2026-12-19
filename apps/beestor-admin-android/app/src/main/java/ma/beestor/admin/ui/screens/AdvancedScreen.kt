@@ -104,7 +104,7 @@ fun AdvancedScreen(
                     )
                 },
                 colors = ButtonDefaults.buttonColors(containerColor = BeestorRed),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(50),
                 modifier = Modifier.fillMaxWidth(),
             ) { Text("حفظ الإعدادات المتقدّمة", fontWeight = FontWeight.Bold) }
         }

@@ -1,6 +1,7 @@
 package ma.beestor.admin.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -48,7 +51,10 @@ import ma.beestor.admin.ui.DashboardState
 import ma.beestor.admin.ui.theme.BeestorBg
 import ma.beestor.admin.ui.theme.BeestorLine
 import ma.beestor.admin.ui.theme.BeestorMuted
+import ma.beestor.admin.ui.theme.BeestorOnBg
 import ma.beestor.admin.ui.theme.BeestorRed
+import ma.beestor.admin.ui.theme.BeestorShadow
+import ma.beestor.admin.ui.theme.BeestorSurface
 
 @Composable
 fun LoginScreen(
@@ -61,32 +67,40 @@ fun LoginScreen(
     var password by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
 
+    val cardShape = RoundedCornerShape(26.dp)
+
     Box(
         Modifier
             .fillMaxSize()
             .background(
                 Brush.radialGradient(
-                    colors = listOf(BeestorRed.copy(alpha = 0.16f), BeestorBg),
-                    center = androidx.compose.ui.geometry.Offset(150f, 120f),
-                    radius = 900f,
+                    colors = listOf(BeestorRed.copy(alpha = 0.13f), BeestorBg),
+                    center = Offset(220f, 90f),
+                    radius = 1200f,
                 )
             )
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            Modifier.fillMaxWidth(),
+            Modifier
+                .fillMaxWidth()
+                .shadow(18.dp, cardShape, ambientColor = BeestorShadow, spotColor = BeestorShadow)
+                .background(BeestorSurface, cardShape)
+                .border(1.dp, BeestorLine, cardShape)
+                .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             Box(
-                Modifier.size(76.dp).background(BeestorRed.copy(alpha = 0.15f), RoundedCornerShape(24.dp)),
+                Modifier.size(74.dp).background(BeestorRed.copy(alpha = 0.1f), RoundedCornerShape(24.dp))
+                    .border(1.dp, BeestorRed.copy(alpha = 0.22f), RoundedCornerShape(24.dp)),
                 contentAlignment = Alignment.Center,
-            ) { Icon(Icons.Outlined.Hexagon, null, tint = BeestorRed, modifier = Modifier.size(40.dp)) }
+            ) { Icon(Icons.Outlined.Hexagon, null, tint = BeestorRed, modifier = Modifier.size(38.dp)) }
 
-            Text("Beestor", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            Text("Beestor", fontSize = 30.sp, fontWeight = FontWeight.Bold, color = BeestorOnBg)
             Text("دخول آمن إلى لوحة إدارة متجرك", fontSize = 14.sp, color = BeestorMuted)
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(6.dp))
 
             OutlinedTextField(
                 value = email,
@@ -123,7 +137,7 @@ fun LoginScreen(
                 onClick = { onSignIn(email, password) },
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(containerColor = BeestorRed),
             ) {
                 if (state.busy) CircularProgressIndicator(Modifier.size(22.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
@@ -139,8 +153,8 @@ fun LoginScreen(
 
 @Composable
 private fun loginFieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedContainerColor = ma.beestor.admin.ui.theme.BeestorSurfaceHigh,
-    unfocusedContainerColor = ma.beestor.admin.ui.theme.BeestorSurfaceHigh,
+    focusedContainerColor = BeestorSurface,
+    unfocusedContainerColor = BeestorSurface,
     focusedBorderColor = BeestorRed,
     unfocusedBorderColor = BeestorLine,
 )

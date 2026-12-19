@@ -1,6 +1,7 @@
 package ma.beestor.admin.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -41,7 +42,8 @@ import ma.beestor.admin.ui.components.Chip
 import ma.beestor.admin.ui.components.EmptyState
 import ma.beestor.admin.ui.theme.BeestorLine
 import ma.beestor.admin.ui.theme.BeestorMuted
-import ma.beestor.admin.ui.theme.BeestorSurfaceHigh
+import ma.beestor.admin.ui.theme.BeestorRed
+import ma.beestor.admin.ui.theme.BeestorSurface
 import ma.beestor.admin.ui.theme.statusColor
 
 @Composable
@@ -76,9 +78,9 @@ fun OrdersScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = BeestorSurfaceHigh,
-                    unfocusedContainerColor = BeestorSurfaceHigh,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    focusedContainerColor = BeestorSurface,
+                    unfocusedContainerColor = BeestorSurface,
+                    focusedBorderColor = BeestorRed,
                     unfocusedBorderColor = BeestorLine,
                 ),
             )
@@ -106,9 +108,11 @@ fun OrdersScreen(
 @Composable
 private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
     val c = if (selected) MaterialTheme.colorScheme.primary else BeestorMuted
+    val shape = RoundedCornerShape(50)
     Box(
         Modifier
-            .background(if (selected) c.copy(alpha = 0.16f) else BeestorSurfaceHigh, RoundedCornerShape(50))
+            .background(if (selected) c.copy(alpha = 0.14f) else BeestorSurface, shape)
+            .border(1.dp, if (selected) c.copy(alpha = 0.4f) else BeestorLine, shape)
             .clickable { onClick() }
             .padding(horizontal = 14.dp, vertical = 7.dp)
     ) {
@@ -153,7 +157,12 @@ private fun OrderCard(o: Order, open: Boolean, canEdit: Boolean, onToggle: () ->
                             Box(
                                 Modifier
                                     .background(
-                                        if (o.status == s) statusColor(s).copy(alpha = 0.22f) else BeestorSurfaceHigh,
+                                        if (o.status == s) statusColor(s).copy(alpha = 0.16f) else BeestorSurface,
+                                        RoundedCornerShape(50)
+                                    )
+                                    .border(
+                                        1.dp,
+                                        if (o.status == s) statusColor(s).copy(alpha = 0.4f) else BeestorLine,
                                         RoundedCornerShape(50)
                                     )
                                     .clickable { onStatus(o.id, s) }

@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -27,8 +28,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ma.beestor.admin.ui.theme.BeestorLine
 import ma.beestor.admin.ui.theme.BeestorMuted
+import ma.beestor.admin.ui.theme.BeestorRed
+import ma.beestor.admin.ui.theme.BeestorShadow
 import ma.beestor.admin.ui.theme.BeestorSurface
 import ma.beestor.admin.ui.theme.BeestorSurfaceHigh
+
+private val CardShape = RoundedCornerShape(22.dp)
 
 @Composable
 fun CardBox(
@@ -38,8 +43,9 @@ fun CardBox(
 ) {
     val base = modifier
         .fillMaxWidth()
-        .background(BeestorSurface, RoundedCornerShape(18.dp))
-        .border(BorderStroke(1.dp, BeestorLine), RoundedCornerShape(18.dp))
+        .shadow(8.dp, CardShape, ambientColor = BeestorShadow, spotColor = BeestorShadow)
+        .background(BeestorSurface, CardShape)
+        .border(BorderStroke(1.dp, BeestorLine), CardShape)
     Box(if (onClick != null) base.clickable { onClick() } else base) {
         Box(Modifier.padding(16.dp)) { content() }
     }
@@ -53,13 +59,18 @@ fun StatCard(
     tint: Color,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier.background(BeestorSurface, RoundedCornerShape(18.dp)).border(BorderStroke(1.dp, BeestorLine), RoundedCornerShape(18.dp))) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Box(
+        modifier
+            .shadow(8.dp, CardShape, ambientColor = BeestorShadow, spotColor = BeestorShadow)
+            .background(BeestorSurface, CardShape)
+            .border(BorderStroke(1.dp, BeestorLine), CardShape)
+    ) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
-                Modifier.size(38.dp).background(tint.copy(alpha = 0.14f), RoundedCornerShape(12.dp)),
+                Modifier.size(42.dp).background(tint.copy(alpha = 0.12f), RoundedCornerShape(14.dp)),
                 contentAlignment = Alignment.Center
-            ) { Icon(icon, null, tint = tint, modifier = Modifier.size(20.dp)) }
-            Text(value, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+            ) { Icon(icon, null, tint = tint, modifier = Modifier.size(21.dp)) }
+            Text(value, fontSize = 24.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
             Text(title, fontSize = 12.sp, color = BeestorMuted)
         }
     }
@@ -69,8 +80,8 @@ fun StatCard(
 fun Chip(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier
-            .background(color.copy(alpha = 0.16f), RoundedCornerShape(50))
-            .border(BorderStroke(1.dp, color.copy(alpha = 0.4f)), RoundedCornerShape(50))
+            .background(color.copy(alpha = 0.12f), RoundedCornerShape(50))
+            .border(BorderStroke(1.dp, color.copy(alpha = 0.35f)), RoundedCornerShape(50))
             .padding(horizontal = 10.dp, vertical = 4.dp)
     ) {
         Text(text, color = color, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -121,9 +132,10 @@ fun BeestorField(
         keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = keyboardType),
         modifier = modifier.fillMaxWidth(),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedContainerColor = BeestorSurfaceHigh,
-            unfocusedContainerColor = BeestorSurfaceHigh,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            focusedContainerColor = BeestorSurface,
+            unfocusedContainerColor = BeestorSurface,
+            disabledContainerColor = BeestorSurfaceHigh,
+            focusedBorderColor = BeestorRed,
             unfocusedBorderColor = BeestorLine,
         ),
     )

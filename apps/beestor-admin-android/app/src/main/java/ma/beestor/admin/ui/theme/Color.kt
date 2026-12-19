@@ -2,18 +2,27 @@ package ma.beestor.admin.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Beestor brand palette — a professional dark UI with the store's red identity.
-val BeestorBg = Color(0xFF08080A)
-val BeestorSurface = Color(0xFF121216)
-val BeestorSurfaceHigh = Color(0xFF1B1B22)
-val BeestorLine = Color(0xFF2A2A33)
+// Beestor brand palette — the light dashboard look shared with the web panel.
+val BeestorBg = Color(0xFFF7F4F4)
+val BeestorSurface = Color(0xFFFFFFFF)
+val BeestorSurfaceHigh = Color(0xFFFFF0F1)
+val BeestorLine = Color(0x1F48191F)
 val BeestorRed = Color(0xFFC40D1C)
-val BeestorRedBright = Color(0xFFFF3B4E)
-val BeestorOnBg = Color(0xFFF4F2F2)
-val BeestorMuted = Color(0xFF9A9AA6)
+val BeestorRedBright = Color(0xFFFF2A2A)
+val BeestorOnBg = Color(0xFF251B1D)
+val BeestorMuted = Color(0xFF76696B)
 
-val StatusNew = Color(0xFFF59E0B)
-val StatusConfirmed = Color(0xFF5AA9FF)
-val StatusShipped = Color(0xFF3B82F6)
-val StatusDelivered = Color(0xFF22C55E)
-val StatusCancelled = Color(0xFFEF4444)
+// Soft card shadow used by the light cards.
+val BeestorShadow = Color(0x1231161A)
+
+// Dark navigation sidebar (mirrors the aside in the web panel).
+val SidebarStart = Color(0xFF171315)
+val SidebarMid = Color(0xFF251719)
+val SidebarEnd = Color(0xFF351618)
+val SidebarText = Color(0xB3FFFFFF)
+
+val StatusNew = Color(0xFFB96F00)
+val StatusConfirmed = Color(0xFF2E7DD1)
+val StatusShipped = Color(0xFF2563EB)
+val StatusDelivered = Color(0xFF168A4B)
+val StatusCancelled = Color(0xFFC40D1C)

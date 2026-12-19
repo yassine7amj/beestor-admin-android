@@ -48,6 +48,7 @@ import ma.beestor.admin.ui.components.EmptyState
 import ma.beestor.admin.ui.theme.BeestorLine
 import ma.beestor.admin.ui.theme.BeestorMuted
 import ma.beestor.admin.ui.theme.BeestorRed
+import ma.beestor.admin.ui.theme.BeestorSurface
 import ma.beestor.admin.ui.theme.BeestorSurfaceHigh
 import ma.beestor.admin.ui.theme.StatusDelivered
 
@@ -79,9 +80,9 @@ fun ProductsScreen(
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = BeestorSurfaceHigh,
-                    unfocusedContainerColor = BeestorSurfaceHigh,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary,
+                    focusedContainerColor = BeestorSurface,
+                    unfocusedContainerColor = BeestorSurface,
+                    focusedBorderColor = BeestorRed,
                     unfocusedBorderColor = BeestorLine,
                 ),
             )

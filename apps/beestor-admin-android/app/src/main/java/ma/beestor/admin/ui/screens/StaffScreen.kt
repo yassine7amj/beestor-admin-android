@@ -1,6 +1,7 @@
 package ma.beestor.admin.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,10 +41,9 @@ import ma.beestor.admin.ui.components.CardBox
 import ma.beestor.admin.ui.components.Chip
 import ma.beestor.admin.ui.components.EmptyState
 import ma.beestor.admin.ui.components.SectionTitle
+import ma.beestor.admin.ui.theme.BeestorLine
 import ma.beestor.admin.ui.theme.BeestorMuted
 import ma.beestor.admin.ui.theme.BeestorRed
-import ma.beestor.admin.ui.theme.BeestorSurfaceHigh
-import ma.beestor.admin.ui.theme.StatusDelivered
 
 @Composable
 fun StaffScreen(
@@ -78,7 +79,7 @@ fun StaffScreen(
                             }
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = BeestorRed),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(50),
                     ) {
                         Icon(Icons.Filled.PersonAdd, null)
                         Text("  إضافة موظف", fontWeight = FontWeight.Bold)
@@ -116,15 +117,19 @@ fun StaffScreen(
 
 @Composable
 private fun RolePill(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(50)
     Box(
         Modifier
             .clickable { onClick() }
-            .background(if (selected) BeestorRed.copy(alpha = 0.18f) else BeestorSurfaceHigh, RoundedCornerShape(50))
+            .background(if (selected) BeestorRed else Color.Transparent, shape)
+            .border(1.dp, if (selected) BeestorRed else BeestorLine, shape)
             .padding(horizontal = 14.dp, vertical = 6.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (selected) Box(Modifier.background(StatusDelivered, RoundedCornerShape(50)).padding(2.dp)) {}
-            Text(label, color = if (selected) BeestorRed else BeestorMuted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-        }
+        Text(
+            label,
+            color = if (selected) Color.White else BeestorMuted,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
